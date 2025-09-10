@@ -8,9 +8,9 @@ services:
   # Controller
   Oksydan\IsProductSlider\Controller\ProductSliderController:
     public: true
+    autowire: true
+    autoconfigure: true
     class: Oksydan\IsProductSlider\Controller\ProductSliderController
-    arguments:
-      - "@=service('prestashop.adapter.legacy.context').getLanguages(false)"
 
   # installer
   oksydan.is_productslider.product_slider_installer:
@@ -50,14 +50,16 @@ services:
   #creation/edition form
   oksydan.is_productslider.form.identifiable_object.data_provider.product_slider_form_data_provider:
     class: 'Oksydan\IsProductSlider\Form\Provider\ProductSliderFormDataProvider'
+    autowire: true
     arguments:
       - '@oksydan.is_productslider.repository.product_slider'
       - '@prestashop.core.admin.lang.repository'
       - '@prestashop.adapter.shop.context'
+      - '@=service("prestashop.adapter.legacy.context").getEmployeeLanguageIso()'
 
   oksydan.is_productslider.form.identifiable_object.builder.product_slider_form_builder:
     class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilder'
-    factory: 'prestashop.core.form.builder.form_builder_factory:create'
+    factory: [ '@prestashop.core.form.builder.form_builder_factory', 'create' ]
     arguments:
       - 'Oksydan\IsProductSlider\Form\ProductSliderType'
       - '@oksydan.is_productslider.form.identifiable_object.data_provider.product_slider_form_data_provider'
@@ -72,7 +74,7 @@ services:
 
   oksydan.is_productslider.form.identifiable_object.handler.product_slider_form_handler:
     class: 'PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler'
-    factory: 'prestashop.core.form.identifiable_object.handler.form_handler_factory:create'
+    factory: [ '@prestashop.core.form.identifiable_object.handler.form_handler_factory', 'create' ]
     arguments:
       - '@oksydan.is_productslider.form.identifiable_object.data_handler.product_slider_form_data_handler'
 
@@ -142,6 +144,8 @@ services:
       - '@=service("prestashop.adapter.multistore_feature").isUsed()'
       - "@prestashop.adapter.legacy.context"
       - "@oksydan.is_productslider.configuration.product_slider_configuration"
+      - '@router'
+      - '@=service("prestashop.adapter.legacy.context").getEmployeeLanguageIso()'
     public: true
     tags:
       - { name: form.type }

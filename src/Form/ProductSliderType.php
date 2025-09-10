@@ -28,14 +28,13 @@ declare(strict_types=1);
 namespace Oksydan\IsProductSlider\Form;
 
 use Oksydan\IsProductSlider\Configuration\ProductSliderConfiguration;
-use Oksydan\IsProductSlider\Translations\TranslationDomains;
 use PrestaShop\PrestaShop\Adapter\LegacyContext;
 use PrestaShopBundle\Form\Admin\Type\CategoryChoiceTreeType;
+use PrestaShopBundle\Form\Admin\Type\ProductSearchType;
 use PrestaShopBundle\Form\Admin\Type\ShopChoiceTreeType;
 use PrestaShopBundle\Form\Admin\Type\SwitchType;
 use PrestaShopBundle\Form\Admin\Type\TranslatableType;
 use PrestaShopBundle\Form\Admin\Type\TranslatorAwareType;
-use PrestaShopBundle\Form\Admin\Type\TypeaheadProductCollectionType;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
@@ -58,27 +57,31 @@ class ProductSliderType extends TranslatorAwareType
      * @var ProductSliderConfiguration
      */
     private $sliderConfiguration;
-
     /**
-     * @param TranslatorInterface $translator
-     * @param array $locales
-     * @param RouterInterface $router
-     * @param string $employeeIsoCode
-     * @param bool $isMultistoreUsed
-     * @param LegacyContext $context
+     * @var RouterInterface
      */
+    private $router;
+    /**
+     * @var string
+     */
+    private $employeeIsoCode;
+
     public function __construct(
         TranslatorInterface $translator,
         array $locales,
         bool $isMultistoreUsed,
         LegacyContext $context,
-        ProductSliderConfiguration $sliderConfiguration
+        ProductSliderConfiguration $sliderConfiguration,
+        RouterInterface $router,
+        string $employeeIsoCode,
     ) {
         parent::__construct($translator, $locales);
 
         $this->isMultistoreUsed = $isMultistoreUsed;
         $this->context = $context;
         $this->sliderConfiguration = $sliderConfiguration;
+        $this->router = $router;
+        $this->employeeIsoCode = $employeeIsoCode;
     }
 
     /**
@@ -89,7 +92,7 @@ class ProductSliderType extends TranslatorAwareType
         $builder
             ->add('title', TranslatableType::class, [
                 'type' => TextType::class,
-                'label' => $this->trans('Title', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Title', 'Modules.Isproductslider.Admin'),
                 'locales' => $this->locales,
                 'required' => true,
                 'options' => [
@@ -100,12 +103,12 @@ class ProductSliderType extends TranslatorAwareType
             ])
             ->add('subtitle', TranslatableType::class, [
                 'type' => TextType::class,
-                'label' => $this->trans('Sub Title', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Sub Title', 'Modules.Isproductslider.Admin'),
                 'locales' => $this->locales,
                 'required' => false,
             ])
             ->add('active', SwitchType::class, [
-                'label' => $this->trans('Active', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Active', 'Modules.Isproductslider.Admin'),
                 'required' => true,
             ])
             ->add('type_products_show', ChoiceType::class, [
@@ -114,21 +117,25 @@ class ProductSliderType extends TranslatorAwareType
                     'data-toggle' => 'select2',
                     'data-minimumResultsForSearch' => '7',
                 ],
-                'label' => $this->trans('Type of products to show', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Type of products to show', 'Modules.Isproductslider.Admin'),
             ])
             ->add('category_id', CategoryChoiceTreeType::class, [
                 'label' => $this->trans('Categories', 'Admin.Global'),
                 'required' => false,
             ])
-            ->add('product_ids', TypeaheadProductCollectionType::class, [
-                'remote_url' => $this->context->getLegacyAdminLink('AdminProducts', true, ['ajax' => 1, 'action' => 'productsList', 'forceJson' => 1, 'disableCombination' => 1, 'exclude_packs' => 0, 'excludeVirtuals' => 0, 'limit' => 20]) . '&q=%QUERY',
-                'mapping_value' => 'id',
-                'mapping_name' => 'name',
-                'placeholder' => $this->trans('Search product', 'Admin.Catalog.Help'),
-                'template_collection' => '<span class="label">%s</span><i class="material-icons delete">clear</i>',
-                'required' => false,
-                'label' => $this->trans('Products', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
-                'limit' => $this->sliderConfiguration->getProductSliderMaxProduct(),
+            ->add('product_ids', ProductSearchType::class, [
+                'include_combinations' => false,
+                'label' => $this->trans('Products', 'Modules.Isproductslider.Admin'),
+                'label_tag_name' => 'h3',
+                'entry_options' => [
+                    'block_prefix' => 'products',
+                ],
+                'remote_url' => $this->router->generate('admin_products_search_products_for_association', [
+                    'languageCode' => $this->employeeIsoCode,
+                    'query' => '__QUERY__',
+                ]),
+                'min_length' => 3,
+                'limit' => 0,
             ]);
 
         if ($this->isMultistoreUsed) {
@@ -136,7 +143,7 @@ class ProductSliderType extends TranslatorAwareType
                 'shop_association',
                 ShopChoiceTreeType::class,
                 [
-                    'label' => $this->trans('Shop associations', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                    'label' => $this->trans('Shop associations', 'Modules.Isproductslider.Admin'),
                     'constraints' => [
                         new NotBlank([
                             'message' => $this->trans(

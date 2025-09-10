@@ -56,9 +56,11 @@ final class ProductSliderQueryBuilder extends AbstractDoctrineQueryBuilder
         $qb->orderBy(
             $searchCriteria->getOrderBy(),
             $searchCriteria->getOrderWay()
-        )
-            ->setFirstResult($searchCriteria->getOffset())
-            ->setMaxResults($searchCriteria->getLimit());
+        );
+        if ($searchCriteria->getOffset()) {
+            $qb->setFirstResult($searchCriteria->getOffset());
+        }
+        $qb->setMaxResults($searchCriteria->getLimit());
 
         $qb->orderBy('position');
 

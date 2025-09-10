@@ -47,45 +47,34 @@ class ProductSliderConfigurationType extends TranslatorAwareType
     {
         $minTime = 1000;
         $maxTime = 60000;
-        $rangeInvalidMessage = $this->trans(
-            'This field value have to be between %min%ms and %max%ms.',
-            TranslationDomains::TRANSLATION_DOMAIN_ADMIN,
-            [
-                '%min%' => $minTime,
-                '%max%' => $maxTime,
-            ]
-        );
 
         $builder
             ->add('speed', TextType::class, [
                 'attr' => ['class' => 'col-md-4 col-lg-2'],
                 'required' => true,
-                'label' => $this->trans('Speed', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
-                'help' => $this->trans('The duration of the transition between two slides.', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Speed', 'Modules.Isproductslider.Admin'),
+                'help' => $this->trans('The duration of the transition between two slides.', 'Modules.Isproductslider.Admin'),
                 'multistore_configuration_key' => ProductSliderConfiguration::PRODUCT_SLIDER_SPEED,
                 'constraints' => [
                     new Range([
                         'min' => $minTime,
                         'max' => $maxTime,
-                        'invalidMessage' => $rangeInvalidMessage,
-                        'maxMessage' => $rangeInvalidMessage,
-                        'minMessage' => $rangeInvalidMessage,
                     ]),
                 ],
             ])
             ->add('pause', SwitchType::class, [
-                'label' => $this->trans('Pause on hover', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
-                'help' => $this->trans('Stop sliding when the mouse cursor is over the slideshow.', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Pause on hover', 'Modules.Isproductslider.Admin'),
+                'help' => $this->trans('Stop sliding when the mouse cursor is over the slideshow.', 'Modules.Isproductslider.Admin'),
                 'multistore_configuration_key' => ProductSliderConfiguration::PRODUCT_SLIDER_PAUSE_ON_HOVER,
             ])
             ->add('wrap', SwitchType::class, [
-                'label' => $this->trans('Wrap', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
-                'help' => $this->trans('Loop or stop after the last slide.', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Wrap', 'Modules.Isproductslider.Admin'),
+                'help' => $this->trans('Loop or stop after the last slide.', 'Modules.Isproductslider.Admin'),
                 'multistore_configuration_key' => ProductSliderConfiguration::PRODUCT_SLIDER_WRAP,
             ])
             ->add('max_product', NumberType::class, [
-                'label' => $this->trans('Max Product on Slider', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
-                'help' => $this->trans('Maximum product on slider when slider type is product.', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+                'label' => $this->trans('Max Product on Slider', 'Modules.Isproductslider.Admin'),
+                'help' => $this->trans('Maximum product on slider when slider type is product.', 'Modules.Isproductslider.Admin'),
                 'multistore_configuration_key' => ProductSliderConfiguration::PRODUCT_SLIDER_MAX_PRODUCT,
                 'constraints' => [
                     new GreaterThanOrEqual([

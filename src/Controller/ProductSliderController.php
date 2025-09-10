@@ -4,52 +4,57 @@ declare(strict_types=1);
 
 namespace Oksydan\IsProductSlider\Controller;
 
+use Doctrine\ORM\EntityManagerInterface;
 use Exception;
 use Oksydan\IsProductSlider\Entity\ProductSlider;
 use Oksydan\IsProductSlider\Filter\ProductSliderFilters;
-use Oksydan\IsProductSlider\Translations\TranslationDomains;
+use PrestaShop\PrestaShop\Core\Context\ShopContext;
+use PrestaShop\PrestaShop\Core\Form\Handler;
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Builder\FormBuilderInterface;
+use PrestaShop\PrestaShop\Core\Form\IdentifiableObject\Handler\FormHandler;
+use PrestaShop\PrestaShop\Core\Grid\GridFactory;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionDataException;
 use PrestaShop\PrestaShop\Core\Grid\Position\Exception\PositionUpdateException;
-use PrestaShopBundle\Controller\Admin\FrameworkBundleAdminController;
+use PrestaShop\PrestaShop\Core\Grid\Position\GridPositionUpdater;
+use PrestaShop\PrestaShop\Core\Grid\Position\PositionDefinition;
+use PrestaShop\PrestaShop\Core\Grid\Position\PositionUpdateFactory;
+use PrestaShopBundle\Controller\Admin\PrestaShopAdminController;
 use PrestaShopBundle\Entity\Shop;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ProductSliderController extends FrameworkBundleAdminController
+class ProductSliderController extends PrestaShopAdminController
 {
-    /**
-     * @var array
-     */
-    private $languages;
 
-    public function __construct($languages)
-    {
-        parent::__construct();
-        $this->languages = $languages;
-    }
-
-    public function index(ProductSliderFilters $filters): Response
-    {
-        $sliderGridFactory = $this->get('oksydan.is_productslider.grid.product_slider_grid_factory');
+    public function index(
+        ProductSliderFilters $filters,
+        #[Autowire(service: 'oksydan.is_productslider.grid.product_slider_grid_factory')]
+        GridFactory $sliderGridFactory,
+        #[Autowire(service: 'oksydan.is_productslider.product_slider_configuration.form_handler')]
+        Handler $configurationFormHandler,
+    ): Response {
         $sliderGrid = $sliderGridFactory->getGrid($filters);
 
-        $configurationForm = $this->get('oksydan.is_productslider.product_slider_configuration.form_handler')->getForm();
+        $configurationForm = $configurationFormHandler->getForm();
 
         return $this->render('@Modules/is_productslider/views/templates/admin/index.html.twig', [
-            'translationDomain' => TranslationDomains::TRANSLATION_DOMAIN_ADMIN,
+            'translationDomain' => 'Modules.Isproductslider.Admin',
             'sliderGrid' => $this->presentGrid($sliderGrid),
             'configurationForm' => $configurationForm->createView(),
             'help_link' => false,
         ]);
     }
 
-    public function create(Request $request): Response
-    {
-        $formDataHandler = $this->get('oksydan.is_productslider.form.identifiable_object.builder.product_slider_form_builder');
+    public function create(
+        Request $request,
+        #[Autowire(service: 'oksydan.is_productslider.form.identifiable_object.builder.product_slider_form_builder')]
+        FormBuilderInterface $formDataHandler,
+        #[Autowire(service: 'oksydan.is_productslider.form.identifiable_object.handler.product_slider_form_handler')]
+        FormHandler $formHandler,
+    ): Response {
         $form = $formDataHandler->getForm();
         $form->handleRequest($request);
-
-        $formHandler = $this->get('oksydan.is_productslider.form.identifiable_object.handler.product_slider_form_handler');
 
         try {
             $result = $formHandler->handle($form);
@@ -57,7 +62,7 @@ class ProductSliderController extends FrameworkBundleAdminController
             if (null !== $result->getIdentifiableObjectId()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful creation.', 'Admin.Notifications.Success')
+                    $this->trans('Successful creation.', [], 'Admin.Notifications.Success')
                 );
 
                 return $this->redirectToRoute('productslider_controller');
@@ -68,18 +73,21 @@ class ProductSliderController extends FrameworkBundleAdminController
 
         return $this->render('@Modules/is_productslider/views/templates/admin/form.html.twig', [
             'sliderForm' => $form->createView(),
-            'title' => $this->trans('Slider', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+            'title' => $this->trans('Slider', [], 'Modules.Isproductslider.Admin'),
             'help_link' => false,
         ]);
     }
 
-    public function edit(Request $request, int $sliderId): Response
-    {
-        $formBuilder = $this->get('oksydan.is_productslider.form.identifiable_object.builder.product_slider_form_builder');
+    public function edit(
+        Request $request,
+        int $sliderId,
+        #[Autowire(service: 'oksydan.is_productslider.form.identifiable_object.builder.product_slider_form_builder')]
+        FormBuilderInterface $formBuilder,
+        #[Autowire(service: 'oksydan.is_productslider.form.identifiable_object.handler.product_slider_form_handler')]
+        FormHandler $formHandler,
+    ): Response {
         $form = $formBuilder->getFormFor((int) $sliderId);
         $form->handleRequest($request);
-
-        $formHandler = $this->get('oksydan.is_productslider.form.identifiable_object.handler.product_slider_form_handler');
 
         try {
             $result = $formHandler->handleFor($sliderId, $form);
@@ -87,7 +95,7 @@ class ProductSliderController extends FrameworkBundleAdminController
             if (null !== $result->getIdentifiableObjectId()) {
                 $this->addFlash(
                     'success',
-                    $this->trans('Successful edition.', 'Admin.Notifications.Success')
+                    $this->trans('Successful edition.', [], 'Admin.Notifications.Success')
                 );
 
                 return $this->redirectToRoute('productslider_controller');
@@ -98,29 +106,30 @@ class ProductSliderController extends FrameworkBundleAdminController
 
         return $this->render('@Modules/is_productslider/views/templates/admin/form.html.twig', [
             'sliderForm' => $form->createView(),
-            'title' => $this->trans('Slider edit', TranslationDomains::TRANSLATION_DOMAIN_ADMIN),
+            'title' => $this->trans('Slider edit', [], 'Modules.Isproductslider.Admin'),
             'help_link' => false,
         ]);
     }
 
     public function delete(Request $request, int $sliderId): Response
     {
-        $slider = $this->getDoctrine()
+        $entityManager = $this->container->get(EntityManagerInterface::class);
+        $slider = $entityManager
             ->getRepository(ProductSlider::class)
             ->find($sliderId);
 
         if (!empty($slider)) {
-            $multistoreContext = $this->get('prestashop.adapter.shop.context');
-            $entityManager = $this->get('doctrine.orm.entity_manager');
+            /** @var ShopContext $multistoreContext */
+            $multistoreContext = $this->container->get(ShopContext::class);
 
             if ($multistoreContext->isAllShopContext()) {
                 $slider->clearShops();
 
                 $entityManager->remove($slider);
             } else {
-                $shopList = $this->getDoctrine()
+                $shopList = $entityManager
                     ->getRepository(Shop::class)
-                    ->findBy(['id' => $multistoreContext->getContextListShopID()]);
+                    ->findBy(['id' => \Shop::getContextListShopID()]);
 
                 foreach ($shopList as $shop) {
                     $slider->removeShop($shop);
@@ -135,7 +144,7 @@ class ProductSliderController extends FrameworkBundleAdminController
             $entityManager->flush();
             $this->addFlash(
                 'success',
-                $this->trans('Successful deletion.', 'Admin.Notifications.Success')
+                $this->trans('Successful deletion.', [], 'Admin.Notifications.Success')
             );
 
             return $this->redirectToRoute('productslider_controller');
@@ -143,7 +152,7 @@ class ProductSliderController extends FrameworkBundleAdminController
 
         $this->addFlash(
             'error',
-            $this->trans('Cannot find slider %d', TranslationDomains::TRANSLATION_DOMAIN_ADMIN, ['%d' => $sliderId])
+            $this->trans('Cannot find slider %d', ['%d' => $sliderId], 'Modules.Isproductslider.Admin')
         );
 
         return $this->redirectToRoute('productslider_controller');
@@ -154,11 +163,14 @@ class ProductSliderController extends FrameworkBundleAdminController
      *
      * @return Response
      */
-    public function saveConfiguration(Request $request): Response
-    {
+    public function saveConfiguration(
+        Request $request,
+        #[Autowire(service: 'oksydan.is_productslider.product_slider_configuration.form_handler')]
+        Handler $configurationFormHandler,
+    ): Response {
         $redirectResponse = $this->redirectToRoute('productslider_controller');
 
-        $form = $this->get('oksydan.is_productslider.product_slider_configuration.form_handler')->getForm();
+        $form = $configurationFormHandler->getForm();
         $form->handleRequest($request);
 
         if (!$form->isSubmitted()) {
@@ -167,10 +179,10 @@ class ProductSliderController extends FrameworkBundleAdminController
 
         if ($form->isValid()) {
             $data = $form->getData();
-            $saveErrors = $this->get('oksydan.is_productslider.product_slider_configuration.form_handler')->save($data);
+            $saveErrors = $configurationFormHandler->save($data);
 
             if (0 === count($saveErrors)) {
-                $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+                $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
 
                 return $redirectResponse;
             }
@@ -182,7 +194,7 @@ class ProductSliderController extends FrameworkBundleAdminController
             $formErrors[] = $error->getMessage();
         }
 
-        $this->flashErrors($formErrors);
+        $this->addFlashErrors($formErrors);
 
         return $redirectResponse;
     }
@@ -195,7 +207,7 @@ class ProductSliderController extends FrameworkBundleAdminController
      */
     public function toggleStatus(Request $request, int $sliderId): Response
     {
-        $entityManager = $this->get('doctrine.orm.entity_manager');
+        $entityManager = $this->container->get(EntityManagerInterface::class);
         $slider = $entityManager
             ->getRepository(ProductSlider::class)
             ->findOneBy(['id' => $sliderId]);
@@ -206,7 +218,7 @@ class ProductSliderController extends FrameworkBundleAdminController
                 'message' => sprintf('Entity %d doesn\'t exist', $sliderId),
             ];
             $errors = [$response];
-            $this->flashErrors($errors);
+            $this->addFlashErrors($errors);
 
             return $this->redirectToRoute('productslider_controller');
         }
@@ -215,7 +227,7 @@ class ProductSliderController extends FrameworkBundleAdminController
             $slider->setActive(!$slider->getActive());
             $entityManager->flush();
 
-            $this->addFlash('success', $this->trans('The status has been successfully updated.', 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('The status has been successfully updated.', [], 'Admin.Notifications.Success'));
         } catch (\Exception $e) {
             $response = [
                 'status' => false,
@@ -226,32 +238,34 @@ class ProductSliderController extends FrameworkBundleAdminController
                 ),
             ];
             $errors = [$response];
-            $this->flashErrors($errors);
+            $this->addFlashErrors($errors);
         }
 
         return $this->redirectToRoute('productslider_controller');
     }
 
-    public function updatePositionAction(Request $request): Response
+    public function updatePositionAction(
+        Request $request,
+        #[Autowire(service: 'oksydan.is_productslider.grid.position_definition')]
+        PositionDefinition $positionDefinition,
+    ): Response
     {
         try {
             $positionsData = [
                 'positions' => $request->request->get('positions'),
             ];
 
-            $positionDefinition = $this->get('oksydan.is_productslider.grid.position_definition');
-
-            $positionUpdateFactory = $this->get('prestashop.core.grid.position.position_update_factory');
+            $positionUpdateFactory = $this->container->get(PositionUpdateFactory::class);
             $positionUpdate = $positionUpdateFactory->buildPositionUpdate($positionsData, $positionDefinition);
 
-            $updater = $this->get('prestashop.core.grid.position.doctrine_grid_position_updater');
+            $updater = $this->container->get(GridPositionUpdater::class);
 
             $updater->update($positionUpdate);
 
-            $this->addFlash('success', $this->trans('Successful update.', 'Admin.Notifications.Success'));
+            $this->addFlash('success', $this->trans('Successful update.', [], 'Admin.Notifications.Success'));
         } catch (PositionDataException|PositionUpdateException $e) {
             $errors = [$e->toArray()];
-            $this->flashErrors($errors);
+            $this->addFlashErrors($errors);
         }
 
         return $this->redirectToRoute('productslider_controller');
@@ -268,9 +282,19 @@ class ProductSliderController extends FrameworkBundleAdminController
             Exception::class => [
                 $this->trans(
                     'Generic Exception',
-                    TranslationDomains::TRANSLATION_DOMAIN_EXCEPTION
+                    [],
+                    'Modules.Isproductslider.Exceptions'
                 ),
             ],
         ];
+    }
+
+    public static function getSubscribedServices(): array
+    {
+        return parent::getSubscribedServices() + [
+                EntityManagerInterface::class => EntityManagerInterface::class,
+                PositionUpdateFactory::class => PositionUpdateFactory::class,
+                GridPositionUpdater::class => GridPositionUpdater::class,
+            ];
     }
 }

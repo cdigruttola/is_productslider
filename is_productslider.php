@@ -53,17 +53,17 @@ class Is_productslider extends Module implements WidgetInterface
         $this->name = 'is_productslider';
         $this->author = 'cdigruttola';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '2.0.0';
         $this->need_instance = 0;
 
-        $this->ps_versions_compliancy = ['min' => '1.7.8.0', 'max' => _PS_VERSION_];
+        $this->ps_versions_compliancy = ['min' => '9.0.0', 'max' => _PS_VERSION_];
 
         $this->bootstrap = true;
         parent::__construct();
 
-        $this->displayName = $this->trans('Product Slider', [], TranslationDomains::TRANSLATION_DOMAIN_ADMIN);
-        $this->description = $this->trans('Products slider on Home page is an easy way to increase your sales.', [], TranslationDomains::TRANSLATION_DOMAIN_ADMIN);
-        $this->confirmUninstall = $this->trans('Are you sure you want to uninstall this module?', [], TranslationDomains::TRANSLATION_DOMAIN_ADMIN);
+        $this->displayName = $this->trans('Product Slider', [], 'Modules.Isproductslider.Admin');
+        $this->description = $this->trans('Products slider on Home page is an easy way to increase your sales.', [], 'Modules.Isproductslider.Admin');
+        $this->confirmUninstall = $this->trans('Are you sure you want to uninstall this module?', [], 'Modules.Isproductslider.Admin');
         $this->templateFile = 'module:is_productslider/views/templates/hook/is_productslider.tpl';
     }
 
@@ -72,13 +72,9 @@ class Is_productslider extends Module implements WidgetInterface
         return true;
     }
 
-    public function install($reset = false)
+    public function install()
     {
-        $tableResult = true;
-        if (!$reset) {
-            $tableResult = $this->getInstaller()->createTables();
-        }
-
+        $tableResult = $this->getInstaller()->createTables();
         $this->_clearCache('*');
 
         return parent::install()
@@ -86,19 +82,9 @@ class Is_productslider extends Module implements WidgetInterface
             && $this->registerHook('displayHome');
     }
 
-    public function uninstall($reset = false)
+    public function uninstall()
     {
-        $tableResult = true;
-        if (!$reset) {
-            $tableResult = $this->getInstaller()->dropTables();
-        }
-
-        return $tableResult && parent::uninstall();
-    }
-
-    public function reset()
-    {
-        return $this->uninstall(true) && $this->install(true);
+        return $this->getInstaller()->dropTables() && parent::uninstall();
     }
 
     public function _clearCache($template, $cache_id = null, $compile_id = null)

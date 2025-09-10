@@ -40,7 +40,7 @@ class ProductSliderGridDefinitionFactory extends AbstractGridDefinitionFactory
      */
     protected function getName()
     {
-        return $this->trans('Product Slider', [], TranslationDomains::TRANSLATION_DOMAIN_ADMIN);
+        return $this->trans('Product Slider', [], 'Modules.Isproductslider.Admin');
     }
 
     /**

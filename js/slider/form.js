@@ -26,12 +26,11 @@
 import TranslatableInput from '@PSJs/components/translatable-input';
 import FormSubmitButton from '@PSJs/components/form-submit-button';
 import ChoiceTree from '@PSJs/components/form/choice-tree';
-import searchAutocomplete from './search-autocomplete';
+import ProductSearchInput from '@PSJs/components/form/product-search-input';
 
 const {$} = window;
 
 $(() => {
-    searchAutocomplete();
     window.prestashop.component.initComponents(
         [
             "TinyMCEEditor",
@@ -45,6 +44,7 @@ $(() => {
 
     new ChoiceTree('#slider_category_id');
     new ChoiceTree('#slider_shop_association').enableAutoCheckChildren();
+    new ProductSearchInput('#product_slider_product_ids_search_input');
 
     type_change();
 

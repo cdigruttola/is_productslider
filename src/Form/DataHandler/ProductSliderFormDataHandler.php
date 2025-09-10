@@ -57,7 +57,17 @@ class ProductSliderFormDataHandler implements FormDataHandlerInterface
         $slider->setActive($data['active']);
         $slider->setTypeProductsShow($data['type_products_show'] ?? 'all');
         $slider->setCategoryId($data['category_id'] ?? null);
-        $slider->setProductIds($data['product_ids']['data'] ?? null);
+
+        $products = $data['product_ids'];
+        $productIds = [];
+        foreach ($products as $product) {
+            $productId = (int) $product['id'];
+            if (!in_array($productId, $productIds)) {
+                $productIds[] = $productId;
+            }
+        }
+
+        $slider->setProductIds($productIds);
         $slider->setPosition($this->sliderRepository->getHighestPosition() + 1);
         $this->addAssociatedShops($slider, $data['shop_association'] ?? null);
 
@@ -91,7 +101,17 @@ class ProductSliderFormDataHandler implements FormDataHandlerInterface
         $slider->setActive($data['active']);
         $slider->setTypeProductsShow($data['type_products_show'] ?? 'all');
         $slider->setCategoryId($data['category_id'] ?? null);
-        $slider->setProductIds($data['product_ids']['data'] ?? null);
+
+        $products = $data['product_ids'];
+        $productIds = [];
+        foreach ($products as $product) {
+            $productId = (int) $product['id'];
+            if (!in_array($productId, $productIds)) {
+                $productIds[] = $productId;
+            }
+        }
+
+        $slider->setProductIds($productIds);
         $this->addAssociatedShops($slider, $data['shop_association'] ?? null);
 
         foreach ($this->languages as $language) {

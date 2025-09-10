@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "build": "webpack --progress --mode=production",
-    "dev": "webpack --progress --debug --display-chunks --watch --mode=development"
+    "build": "NODE_OPTIONS=--openssl-legacy-provider webpack --progress --mode=production",
+    "dev": "NODE_OPTIONS=--openssl-legacy-provider webpack --progress --debug --display-chunks --watch --mode=development"
   },
   "author": "cdigruttola",
   "license": "AFL-3.0",
