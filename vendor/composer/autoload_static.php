@@ -50,7 +50,6 @@ class ComposerStaticInite062736197fb77d6b573f0ff9999d113
         'Oksydan\\IsProductSlider\\Presenter\\ProductSliderPresenter' => __DIR__ . '/../..' . '/src/Presenter/ProductSliderPresenter.php',
         'Oksydan\\IsProductSlider\\ProductSearchProvider\\ProductSliderProductSearchProvider' => __DIR__ . '/../..' . '/src/ProductSearchProvider/ProductSliderProductSearchProvider.php',
         'Oksydan\\IsProductSlider\\Repository\\ProductSliderRepository' => __DIR__ . '/../..' . '/src/Repository/ProductSliderRepository.php',
-        'Oksydan\\IsProductSlider\\Translations\\TranslationDomains' => __DIR__ . '/../..' . '/src/Translations/TranslationDomains.php',
     );
 
     public static function getInitializer(ClassLoader $loader)

@@ -35,5 +35,4 @@ return array(
     'Oksydan\\IsProductSlider\\Presenter\\ProductSliderPresenter' => $baseDir . '/src/Presenter/ProductSliderPresenter.php',
     'Oksydan\\IsProductSlider\\ProductSearchProvider\\ProductSliderProductSearchProvider' => $baseDir . '/src/ProductSearchProvider/ProductSliderProductSearchProvider.php',
     'Oksydan\\IsProductSlider\\Repository\\ProductSliderRepository' => $baseDir . '/src/Repository/ProductSliderRepository.php',
-    'Oksydan\\IsProductSlider\\Translations\\TranslationDomains' => $baseDir . '/src/Translations/TranslationDomains.php',
 );
